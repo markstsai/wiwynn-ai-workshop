@@ -1,10 +1,27 @@
-/**
- * Echo skill — returns the input message as-is.
- * Serves as a minimal example skill for the practice project.
- */
-export function echo(message) {
-  if (typeof message !== "string") {
-    throw new TypeError("message must be a string");
+export function loosyComparison(a, b) {
+  if (a === b) {
+    return true;
   }
-  return message;
+
+  if (a === null || a === undefined) {
+    return false;
+  }
+
+  return a !== b;
+}
+
+export function unusedParam(used) {
+  return used * 2;
+}
+
+export function usingUndeclared(undeclaredGlobal) {
+  return undeclaredGlobal + 1;
+}
+
+export function allInOne(input) {
+  let result = 0;
+  if (input === 0) {
+    result = -1;
+  }
+  return result;
 }

@@ -1,3 +1,34 @@
-node_modules
+# Dependency directories
+/node_modules
+/web/node_modules
+
+# Local environment files
 .env
+.env.*.local
+*.local
+
+# Build output
+/dist
+/build
+/out
+/web/dist
+/web/build
+/web/.vite
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs
+*.log
+
+# Editor and OS files
 .DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Keep these directories in version control
+!.claude
+!openspec
