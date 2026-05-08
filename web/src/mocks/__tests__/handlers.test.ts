@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  appendLog,
   db,
   findUserByCredentials,
   getUserById,
@@ -41,5 +42,29 @@ describe("mock db helpers", () => {
     expect(db.users.length).toBe(2);
     expect(db.vehicles.length).toBeGreaterThanOrEqual(12);
     expect(db.employees.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("seed activity logs has at least 30 entries spanning both users", () => {
+    expect(db.activityLogs.length).toBeGreaterThanOrEqual(30);
+    const userIds = new Set(db.activityLogs.map((l) => l.userId));
+    expect(userIds.has("u-admin")).toBe(true);
+    expect(userIds.has("u-user")).toBe(true);
+  });
+
+  it("appendLog prepends a new entry and resolves userName from db", () => {
+    const before = db.activityLogs.length;
+    const log = appendLog({
+      userId: "u-admin",
+      action: "vehicle.create",
+      resourceType: "vehicle",
+      resourceId: "v-test",
+      detail: "test entry",
+    });
+    expect(db.activityLogs.length).toBe(before + 1);
+    expect(db.activityLogs[0]).toBe(log);
+    expect(log.userName).toBe("系統管理員");
+    expect(log.id.startsWith("log-")).toBe(true);
+    // cleanup
+    db.activityLogs.shift();
   });
 });

@@ -1,10 +1,17 @@
-import type { Employee, Vehicle } from "@/lib/types";
-import { seedEmployees, seedUsers, seedVehicles, type SeedUser } from "./seed";
+import type { ActivityAction, ActivityLog, ActivityResourceType, Employee, Vehicle } from "@/lib/types";
+import {
+  seedActivityLogs,
+  seedEmployees,
+  seedUsers,
+  seedVehicles,
+  type SeedUser,
+} from "./seed";
 
 interface MockDb {
   users: SeedUser[];
   vehicles: Vehicle[];
   employees: Employee[];
+  activityLogs: ActivityLog[];
   tokenIndex: Map<string, string>;
 }
 
@@ -12,6 +19,7 @@ export const db: MockDb = {
   users: [...seedUsers],
   vehicles: [...seedVehicles],
   employees: [...seedEmployees],
+  activityLogs: [...seedActivityLogs],
   tokenIndex: new Map(),
 };
 
@@ -46,4 +54,28 @@ export function userIdFromToken(token: string | null): string | null {
 export function getUserById(id: string | null): SeedUser | null {
   if (!id) return null;
   return db.users.find((u) => u.id === id) ?? null;
+}
+
+export interface AppendLogInput {
+  userId: string;
+  action: ActivityAction;
+  resourceType: ActivityResourceType;
+  resourceId: string | null;
+  detail: string;
+}
+
+export function appendLog(input: AppendLogInput): ActivityLog {
+  const user = getUserById(input.userId);
+  const log: ActivityLog = {
+    id: uid("log"),
+    userId: input.userId,
+    userName: user?.name ?? input.userId,
+    action: input.action,
+    resourceType: input.resourceType,
+    resourceId: input.resourceId,
+    detail: input.detail,
+    createdAt: isoNow(),
+  };
+  db.activityLogs.unshift(log);
+  return log;
 }

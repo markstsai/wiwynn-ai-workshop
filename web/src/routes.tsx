@@ -6,6 +6,7 @@ import { LoginPage } from "@/pages/Login";
 import { DashboardPage } from "@/pages/Dashboard";
 import { VehiclesPage } from "@/pages/Vehicles";
 import { EmployeesPage } from "@/pages/Employees";
+import { UserActivityLogsPage } from "@/pages/UserActivityLogs";
 
 export function AppRoutes() {
   return (
@@ -26,6 +27,14 @@ export function AppRoutes() {
           element={
             <RequireAdmin>
               <EmployeesPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="admin/user-logs"
+          element={
+            <RequireAdmin>
+              <UserActivityLogsPage />
             </RequireAdmin>
           }
         />
