@@ -1,4 +1,4 @@
-import type { Employee, Vehicle } from "@/lib/types";
+import type { ActivityAction, ActivityLog, ActivityResourceType, Employee, Vehicle } from "@/lib/types";
 
 export interface SeedUser {
   id: string;
@@ -244,3 +244,85 @@ export const seedVehicles: Vehicle[] = [
     updatedAt: now(),
   },
 ];
+
+interface LogTemplate {
+  userId: string;
+  userName: string;
+  action: ActivityAction;
+  resourceType: ActivityResourceType;
+  resourceId: string | null;
+  detail: string;
+  daysAgo: number;
+  hour: number;
+  minute: number;
+}
+
+const logTemplates: LogTemplate[] = [
+  // 7 天前
+  { userId: "u-admin", userName: "系統管理員", action: "login", resourceType: "auth", resourceId: null, detail: "系統管理員 登入系統", daysAgo: 7, hour: 9, minute: 5 },
+  { userId: "u-admin", userName: "系統管理員", action: "vehicle.create", resourceType: "vehicle", resourceId: "v-009", detail: "新增車輛 ABC-009 Toyota RAV4", daysAgo: 7, hour: 9, minute: 25 },
+  { userId: "u-admin", userName: "系統管理員", action: "logout", resourceType: "auth", resourceId: null, detail: "系統管理員 登出系統", daysAgo: 7, hour: 18, minute: 12 },
+
+  // 6 天前
+  { userId: "u-user", userName: "王小明", action: "login", resourceType: "auth", resourceId: null, detail: "王小明 登入系統", daysAgo: 6, hour: 8, minute: 50 },
+  { userId: "u-user", userName: "王小明", action: "vehicle.update", resourceType: "vehicle", resourceId: "v-002", detail: "車牌 ABC-002 狀態 available → in-use", daysAgo: 6, hour: 10, minute: 15 },
+  { userId: "u-user", userName: "王小明", action: "logout", resourceType: "auth", resourceId: null, detail: "王小明 登出系統", daysAgo: 6, hour: 17, minute: 40 },
+
+  // 5 天前
+  { userId: "u-admin", userName: "系統管理員", action: "login", resourceType: "auth", resourceId: null, detail: "系統管理員 登入系統", daysAgo: 5, hour: 9, minute: 0 },
+  { userId: "u-admin", userName: "系統管理員", action: "employee.create", resourceType: "employee", resourceId: "e-007", detail: "新增員工 E007 黃建宏", daysAgo: 5, hour: 9, minute: 30 },
+  { userId: "u-admin", userName: "系統管理員", action: "employee.create", resourceType: "employee", resourceId: "e-008", detail: "新增員工 E008 周怡君", daysAgo: 5, hour: 9, minute: 35 },
+  { userId: "u-admin", userName: "系統管理員", action: "logout", resourceType: "auth", resourceId: null, detail: "系統管理員 登出系統", daysAgo: 5, hour: 18, minute: 0 },
+
+  // 4 天前
+  { userId: "u-admin", userName: "系統管理員", action: "login", resourceType: "auth", resourceId: null, detail: "系統管理員 登入系統", daysAgo: 4, hour: 9, minute: 10 },
+  { userId: "u-admin", userName: "系統管理員", action: "employee.update", resourceType: "employee", resourceId: "e-003", detail: "員工 E003 部門 工程部 → 業務部", daysAgo: 4, hour: 11, minute: 20 },
+  { userId: "u-admin", userName: "系統管理員", action: "vehicle.update", resourceType: "vehicle", resourceId: "v-007", detail: "車牌 ABC-007 狀態 in-use → maintenance", daysAgo: 4, hour: 14, minute: 5 },
+  { userId: "u-admin", userName: "系統管理員", action: "logout", resourceType: "auth", resourceId: null, detail: "系統管理員 登出系統", daysAgo: 4, hour: 18, minute: 30 },
+
+  // 3 天前
+  { userId: "u-user", userName: "王小明", action: "login", resourceType: "auth", resourceId: null, detail: "王小明 登入系統", daysAgo: 3, hour: 9, minute: 15 },
+  { userId: "u-user", userName: "王小明", action: "vehicle.create", resourceType: "vehicle", resourceId: "v-013", detail: "新增車輛 ABC-013 Lexus ES", daysAgo: 3, hour: 10, minute: 40 },
+  { userId: "u-user", userName: "王小明", action: "vehicle.delete", resourceType: "vehicle", resourceId: "v-013", detail: "刪除車輛 ABC-013", daysAgo: 3, hour: 11, minute: 5 },
+  { userId: "u-user", userName: "王小明", action: "logout", resourceType: "auth", resourceId: null, detail: "王小明 登出系統", daysAgo: 3, hour: 17, minute: 50 },
+
+  // 2 天前
+  { userId: "u-admin", userName: "系統管理員", action: "login", resourceType: "auth", resourceId: null, detail: "系統管理員 登入系統", daysAgo: 2, hour: 8, minute: 55 },
+  { userId: "u-admin", userName: "系統管理員", action: "employee.update", resourceType: "employee", resourceId: "e-005", detail: "員工 E005 部門 工程部 → 研發部", daysAgo: 2, hour: 10, minute: 0 },
+  { userId: "u-admin", userName: "系統管理員", action: "vehicle.update", resourceType: "vehicle", resourceId: "v-001", detail: "車牌 ABC-001 狀態 available → maintenance", daysAgo: 2, hour: 13, minute: 30 },
+  { userId: "u-admin", userName: "系統管理員", action: "vehicle.delete", resourceType: "vehicle", resourceId: "v-099", detail: "刪除車輛 OLD-099", daysAgo: 2, hour: 15, minute: 10 },
+  { userId: "u-admin", userName: "系統管理員", action: "logout", resourceType: "auth", resourceId: null, detail: "系統管理員 登出系統", daysAgo: 2, hour: 18, minute: 5 },
+
+  // 1 天前
+  { userId: "u-user", userName: "王小明", action: "login", resourceType: "auth", resourceId: null, detail: "王小明 登入系統", daysAgo: 1, hour: 9, minute: 0 },
+  { userId: "u-user", userName: "王小明", action: "vehicle.update", resourceType: "vehicle", resourceId: "v-006", detail: "車牌 ABC-006 指派員工 e-002 → e-003", daysAgo: 1, hour: 10, minute: 25 },
+  { userId: "u-admin", userName: "系統管理員", action: "login", resourceType: "auth", resourceId: null, detail: "系統管理員 登入系統", daysAgo: 1, hour: 13, minute: 0 },
+  { userId: "u-admin", userName: "系統管理員", action: "employee.delete", resourceType: "employee", resourceId: "e-099", detail: "刪除員工 E099 測試帳號", daysAgo: 1, hour: 14, minute: 15 },
+  { userId: "u-admin", userName: "系統管理員", action: "logout", resourceType: "auth", resourceId: null, detail: "系統管理員 登出系統", daysAgo: 1, hour: 17, minute: 45 },
+  { userId: "u-user", userName: "王小明", action: "logout", resourceType: "auth", resourceId: null, detail: "王小明 登出系統", daysAgo: 1, hour: 18, minute: 0 },
+
+  // 今天
+  { userId: "u-admin", userName: "系統管理員", action: "login", resourceType: "auth", resourceId: null, detail: "系統管理員 登入系統", daysAgo: 0, hour: 9, minute: 5 },
+  { userId: "u-admin", userName: "系統管理員", action: "vehicle.update", resourceType: "vehicle", resourceId: "v-004", detail: "車牌 ABC-004 狀態 maintenance → available", daysAgo: 0, hour: 10, minute: 30 },
+];
+
+function buildSeedLogs(): ActivityLog[] {
+  const start = Date.now();
+  return logTemplates.map((t, i) => {
+    const d = new Date(start);
+    d.setDate(d.getDate() - t.daysAgo);
+    d.setHours(t.hour, t.minute, 0, 0);
+    return {
+      id: `log-seed-${String(i + 1).padStart(3, "0")}`,
+      userId: t.userId,
+      userName: t.userName,
+      action: t.action,
+      resourceType: t.resourceType,
+      resourceId: t.resourceId,
+      detail: t.detail,
+      createdAt: d.toISOString(),
+    };
+  });
+}
+
+export const seedActivityLogs: ActivityLog[] = buildSeedLogs();

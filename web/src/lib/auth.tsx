@@ -67,6 +67,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    apiFetch<void>("/api/auth/logout", { method: "POST" }).catch(() => {
+      /* fire-and-forget; logout must not block on log write */
+    });
     writeAuth(null);
     setState(null);
     queryClient.clear();

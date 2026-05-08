@@ -51,3 +51,26 @@ export interface Paged<T> {
   page: number;
   pageSize: number;
 }
+
+export type ActivityAction =
+  | "login"
+  | "logout"
+  | "vehicle.create"
+  | "vehicle.update"
+  | "vehicle.delete"
+  | "employee.create"
+  | "employee.update"
+  | "employee.delete";
+
+export type ActivityResourceType = "auth" | "vehicle" | "employee";
+
+export interface ActivityLog {
+  id: string;
+  userId: string;
+  userName: string;
+  action: ActivityAction;
+  resourceType: ActivityResourceType;
+  resourceId: string | null;
+  detail: string;
+  createdAt: string;
+}
