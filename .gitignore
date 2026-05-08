@@ -29,6 +29,9 @@ logs
 *.swp
 *~
 
+# Claude Code runtime artifacts
+.claude/scheduled_tasks.lock
+
 # Keep these directories in version control
 !.claude
 !openspec
