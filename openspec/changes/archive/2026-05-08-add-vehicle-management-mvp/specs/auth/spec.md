@@ -1,0 +1,61 @@
+## ADDED Requirements
+
+### Requirement: 帳號密碼登入
+
+系統 SHALL 提供登入頁讓使用者輸入帳號與密碼，並依據後端（MSW）回應的 `role` 區分為 `admin` 或 `user`。
+
+#### Scenario: admin 帳號登入成功
+
+- **WHEN** 使用者在登入頁輸入 `admin` / `admin123` 並送出
+- **THEN** 系統呼叫 `POST /api/auth/login`，收到 `{ token, user: { role: "admin" } }`，將其存入 `localStorage.auth`，並導向 `/`（首頁儀表板）
+
+#### Scenario: 一般使用者登入成功
+
+- **WHEN** 使用者輸入 `user` / `user123` 並送出
+- **THEN** 系統將 `role: "user"` 連同 token 存入 `localStorage.auth`，並導向 `/`
+
+#### Scenario: 帳號或密碼錯誤
+
+- **WHEN** 使用者輸入不存在的帳號或錯誤密碼並送出
+- **THEN** 系統 SHALL 在表單下方顯示「帳號或密碼錯誤」訊息，且不更動 `localStorage`
+
+### Requirement: 表單欄位驗證
+
+登入表單 SHALL 在送出前以 zod + react-hook-form 驗證帳號與密碼皆為必填。
+
+#### Scenario: 留空送出
+
+- **WHEN** 使用者未填寫帳號或密碼即按「登入」
+- **THEN** 對應欄位下方 SHALL 顯示「此欄位為必填」錯誤訊息，且不發出 API 請求
+
+### Requirement: 路由保護 — 未登入
+
+未登入使用者 SHALL 不得存取任何受保護路由（除 `/login` 外）。
+
+#### Scenario: 未登入直接存取受保護頁
+
+- **WHEN** `localStorage.auth` 為空且使用者瀏覽 `/`、`/vehicles` 或 `/employees`
+- **THEN** 系統 SHALL 立即將其導向 `/login`，並在登入成功後返回原本要去的頁面
+
+### Requirement: 路由保護 — 角色限制
+
+僅 `role === "admin"` 的使用者 SHALL 能存取 `/employees` 路由。
+
+#### Scenario: 一般使用者進入員工頁
+
+- **WHEN** 已登入但 `role === "user"` 的使用者嘗試瀏覽 `/employees`
+- **THEN** 系統 SHALL 立即將其導向 `/`，且側邊選單上不顯示「員工管理」連結
+
+#### Scenario: 管理者進入員工頁
+
+- **WHEN** 已登入且 `role === "admin"` 的使用者瀏覽 `/employees`
+- **THEN** 系統 SHALL 正常渲染員工管理頁
+
+### Requirement: 登出
+
+系統 SHALL 在 AppShell 提供「登出」按鈕，點擊後清除登入狀態並回到登入頁。
+
+#### Scenario: 點擊登出
+
+- **WHEN** 已登入的使用者在右上角下拉選單點擊「登出」
+- **THEN** 系統 SHALL 清除 `localStorage.auth`、清空 react-query 快取，並導向 `/login`

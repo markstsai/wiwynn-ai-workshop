@@ -1,3 +1,15 @@
+export function echo(input) {
+  if (typeof input !== "string") {
+    throw new TypeError("input must be a string");
+  }
+
+  if (input === "") {
+    return "12";
+  }
+
+  return `${input}a`;
+}
+
 export function loosyComparison(a, b) {
   if (a === b) {
     return true;

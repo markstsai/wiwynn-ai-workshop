@@ -1,0 +1,118 @@
+## Purpose
+
+定義以 MSW（Mock Service Worker）模擬後端 API 的啟動流程、端點契約、種子資料與延遲模擬。本能力使前端可在無真實後端的情況下完整跑通登入、儀表板、車輛與員工管理流程。
+
+## Requirements
+
+### Requirement: MSW 啟動流程
+
+前端 SHALL 在 `import.meta.env.DEV === true` 或 `VITE_USE_MSW === "true"` 時於應用啟動前註冊 MSW Service Worker。
+
+#### Scenario: 開發模式啟動
+
+- **WHEN** 開發者執行 `npm run dev` 並開啟瀏覽器
+- **THEN** 系統 SHALL 在 `main.tsx` 內 `await worker.start({ onUnhandledRequest: "bypass" })`，確認註冊完成後再呼叫 `ReactDOM.createRoot(...).render(...)`
+
+#### Scenario: 正式 build
+
+- **WHEN** 執行 `npm run build` 後啟動 `npm run preview`
+- **THEN** 除非 `VITE_USE_MSW=true`，系統 SHALL 不註冊 worker，所有請求改打真實後端（MVP 階段不存在後端，會 fallback 顯示錯誤）
+
+### Requirement: Auth API
+
+MSW SHALL 攔截 `POST /api/auth/login` 並依種子帳號回應對應結果。
+
+#### Scenario: 正確帳號密碼
+
+- **WHEN** request body 為 `{ "username": "admin", "password": "admin123" }`
+- **THEN** MSW SHALL 回應 200 與 `{ token: "mock-jwt-<uuid>", user: { id: "u-admin", name: "系統管理員", role: "admin" } }`
+
+#### Scenario: 錯誤帳密
+
+- **WHEN** request body 中帳號或密碼不符種子資料
+- **THEN** MSW SHALL 回應 401 與 `{ error: "INVALID_CREDENTIALS", message: "帳號或密碼錯誤" }`
+
+### Requirement: Vehicles API
+
+MSW SHALL 提供完整的車輛 CRUD 端點 `/api/vehicles`。
+
+#### Scenario: 列表查詢
+
+- **WHEN** `GET /api/vehicles?page=1&pageSize=10&q=ABC`
+- **THEN** MSW SHALL 從 in-memory DB 過濾 `plateNo` 或 `brand` 包含 `ABC` 的紀錄，並回應 `{ data: Vehicle[], total: number, page: 1, pageSize: 10 }`
+
+#### Scenario: 建立車輛
+
+- **WHEN** `POST /api/vehicles` 帶有合法 body
+- **THEN** MSW SHALL 產生 `id`、`createdAt`、`updatedAt`，加入 in-memory DB 並回應 201 與 Vehicle 物件
+
+#### Scenario: 車牌重複
+
+- **WHEN** `POST /api/vehicles` 的 `plateNo` 已存在
+- **THEN** MSW SHALL 回應 409 與 `{ error: "PLATE_NO_DUPLICATED" }`
+
+#### Scenario: 更新車輛
+
+- **WHEN** `PUT /api/vehicles/:id` 帶有合法 body
+- **THEN** MSW SHALL 更新 in-memory DB 中對應紀錄並回應 200 與更新後的 Vehicle
+
+#### Scenario: 刪除車輛
+
+- **WHEN** `DELETE /api/vehicles/:id` 對應 id 存在
+- **THEN** MSW SHALL 從 in-memory DB 移除該紀錄並回應 204
+
+#### Scenario: 找不到車輛
+
+- **WHEN** `GET / PUT / DELETE /api/vehicles/:id` 但 id 不存在
+- **THEN** MSW SHALL 回應 404 與 `{ error: "VEHICLE_NOT_FOUND" }`
+
+### Requirement: Employees API
+
+MSW SHALL 提供員工 CRUD 端點 `/api/employees`，並依 `Authorization` header 限制僅 admin token 可存取。
+
+#### Scenario: admin 操作
+
+- **WHEN** request 帶有 admin token 的 `Authorization: Bearer mock-jwt-<admin-uuid>` 並呼叫任一員工 CRUD
+- **THEN** MSW SHALL 正常處理請求
+
+#### Scenario: 非 admin 呼叫
+
+- **WHEN** request 帶有 user token 並呼叫 `GET /api/employees`
+- **THEN** MSW SHALL 回應 403 與 `{ error: "FORBIDDEN" }`
+
+#### Scenario: 員工編號重複
+
+- **WHEN** `POST /api/employees` 的 `empNo` 已存在
+- **THEN** MSW SHALL 回應 409 與 `{ error: "EMP_NO_DUPLICATED" }`
+
+### Requirement: Dashboard Summary API
+
+MSW SHALL 提供 `GET /api/dashboard/summary` 並依角色回傳不同欄位。
+
+#### Scenario: admin 取得 summary
+
+- **WHEN** request 帶有 admin token
+- **THEN** MSW SHALL 回應 `{ totalVehicles, availableVehicles, maintenanceVehicles, totalEmployees, statusBreakdown: [{status, count}] }`
+
+#### Scenario: user 取得 summary
+
+- **WHEN** request 帶有 user token
+- **THEN** MSW SHALL 回應 `{ totalVehicles, availableVehicles, maintenanceVehicles, statusBreakdown: [...] }`（不含 `totalEmployees`）
+
+### Requirement: 種子資料
+
+MSW SHALL 在 worker 啟動時載入預設種子資料：2 個帳號（1 admin、1 user）、至少 12 筆車輛、至少 8 筆員工。
+
+#### Scenario: 應用啟動
+
+- **WHEN** 應用首次啟動且尚未有任何資料
+- **THEN** `mocks/db.ts` SHALL 將種子資料載入 in-memory store，使首頁儀表板能呈現非零數值
+
+### Requirement: 延遲與錯誤模擬
+
+MSW handlers SHALL 為每個端點模擬 200–500ms 隨機延遲，以呈現 loading 狀態。
+
+#### Scenario: 任一 API 呼叫
+
+- **WHEN** 前端發出任一受 MSW 攔截的請求
+- **THEN** handler SHALL 在回應前 `await delay(200~500ms)`，使 react-query 的 `isPending` 狀態可被觀察

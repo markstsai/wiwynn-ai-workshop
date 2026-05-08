@@ -38,14 +38,15 @@ npm run web:install
 ```powershell
 npm run web:dev
 ```
-```
+
+````
 
 4. 若需先建立 MSW service worker：
 
 ```powershell
 cd web
 npm run msw:init
-```
+````
 
 5. 常用檢查指令：
 
@@ -62,12 +63,12 @@ npm run lint
 
 ## 內建 Skills
 
-| Skill | 說明 |
-|-------|------|
-| `git-smart-commit` | 將雜亂的 git 變更依功能邏輯自動拆分成多個有意義的 conventional commit |
-| `git-pr-description` | 根據 branch 差異自動產生 Pull Request 的 Title 與 Description |
-| `gen-test-cases` | 根據選取的程式碼或功能範圍，自動產生測試案例與對應測試程式 |
-| `git-branch-name` | 根據變更內容，設計符合 kebab-case 命名規則的名稱 |
+| Skill                | 說明                                                                  |
+| -------------------- | --------------------------------------------------------------------- |
+| `git-smart-commit`   | 將雜亂的 git 變更依功能邏輯自動拆分成多個有意義的 conventional commit |
+| `git-pr-description` | 根據 branch 差異自動產生 Pull Request 的 Title 與 Description         |
+| `gen-test-cases`     | 根據選取的程式碼或功能範圍，自動產生測試案例與對應測試程式            |
+| `git-branch-name`    | 根據變更內容，設計符合 kebab-case 命名規則的名稱                      |
 
 ## 快速開始
 
